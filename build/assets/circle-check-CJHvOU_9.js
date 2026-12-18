@@ -1,0 +1,6 @@
+import{r as a,j as s}from"./app-wzGghmyL.js";import{a as i,b as o,c}from"./createLucideIcon-B6pzFSfu.js";const d=o("relative w-full rounded-lg border p-4 [&>svg~*]:pl-7 [&>svg+div]:translate-y-[-3px] [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg]:text-foreground",{variants:{variant:{default:"bg-background text-foreground",destructive:"border-destructive/50 text-destructive dark:border-destructive [&>svg]:text-destructive"}},defaultVariants:{variant:"default"}}),n=a.forwardRef(({className:e,variant:t,...r},l)=>s.jsx("div",{ref:l,role:"alert",className:i(d({variant:t}),e),...r}));n.displayName="Alert";const v=a.forwardRef(({className:e,...t},r)=>s.jsx("h5",{ref:r,className:i("mb-1 font-medium leading-none tracking-tight",e),...t}));v.displayName="AlertTitle";const m=a.forwardRef(({className:e,...t},r)=>s.jsx("div",{ref:r,className:i("text-sm [&_p]:leading-relaxed",e),...t}));m.displayName="AlertDescription";/**
+ * @license lucide-react v0.475.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const g=[["circle",{cx:"12",cy:"12",r:"10",key:"1mglay"}],["path",{d:"m9 12 2 2 4-4",key:"dzmm74"}]],p=c("CircleCheck",g);export{n as A,p as C,m as a,v as b};
