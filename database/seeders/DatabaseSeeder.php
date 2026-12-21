@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+        //just comment
 
         if (ProfileSetting::query()->count() === 0) {
             ProfileSetting::create([
