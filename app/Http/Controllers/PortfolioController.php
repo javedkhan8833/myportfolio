@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Certification;
 use App\Models\ProfileSetting;
 use App\Models\Project;
 use Inertia\Inertia;
@@ -22,10 +23,16 @@ class PortfolioController extends Controller
             ->unique()
             ->values();
 
+        $certifications = Certification::query()
+            ->published()
+            ->ordered()
+            ->get();
+
         return Inertia::render('portfolio/home', [
             'profile' => ProfileSetting::current(),
             'projects' => $projects,
             'categories' => $categories,
+            'certifications' => $certifications,
         ]);
     }
 

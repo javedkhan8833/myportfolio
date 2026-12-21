@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Certification;
 use App\Models\ContactMessage;
 use App\Models\ProfileSetting;
 use App\Models\Project;
@@ -153,6 +154,32 @@ class DatabaseSeeder extends Seeder
                 'subject' => 'Welcome to your Contact Inbox',
                 'message' => 'Messages submitted through your public portfolio contact form will appear here. You can mark them as read, archive them, reply via email, or delete them.',
                 'status' => ContactMessage::STATUS_UNREAD,
+            ]);
+        }
+
+        if (Certification::query()->count() === 0) {
+            Certification::create([
+                'title' => 'Cloud Architecture Professional',
+                'type' => Certification::TYPE_CERTIFICATION,
+                'issuer' => 'Sample Cloud Institute',
+                'issued_at' => '2026',
+                'credential_id' => 'CERT-2026-001',
+                'credential_url' => 'https://example.com/verify/cert-2026-001',
+                'description' => 'Validated expertise in designing resilient, scalable, and secure cloud-native web applications. Replace or edit this item from Admin > Certifications.',
+                'published' => true,
+                'sort_order' => 1,
+            ]);
+
+            Certification::create([
+                'title' => 'Open Source Engineering Award',
+                'type' => Certification::TYPE_ACHIEVEMENT,
+                'issuer' => 'Developer Community Summit',
+                'issued_at' => '2025',
+                'credential_id' => null,
+                'credential_url' => null,
+                'description' => 'Recognized for building accessible developer tooling and contributing to modern full-stack web ecosystems.',
+                'published' => true,
+                'sort_order' => 2,
             ]);
         }
     }

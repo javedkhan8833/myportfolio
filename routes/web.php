@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CertificationController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileSettingController;
@@ -22,6 +23,11 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
         Route::put('/projects/{project:slug}', [ProjectController::class, 'update'])->name('projects.update');
         Route::delete('/projects/{project:slug}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+
+        Route::get('/certifications', [CertificationController::class, 'index'])->name('certifications.index');
+        Route::post('/certifications', [CertificationController::class, 'store'])->name('certifications.store');
+        Route::put('/certifications/{certification}', [CertificationController::class, 'update'])->name('certifications.update');
+        Route::delete('/certifications/{certification}', [CertificationController::class, 'destroy'])->name('certifications.destroy');
 
         Route::get('/messages', [ContactMessageController::class, 'index'])->name('messages.index');
         Route::patch('/messages/{contactMessage}', [ContactMessageController::class, 'update'])->name('messages.update');

@@ -1,3 +1,4 @@
+import { CertificationsSection } from '@/components/portfolio/certifications-section';
 import { ContactSection } from '@/components/portfolio/contact-section';
 import { PortfolioFooter } from '@/components/portfolio/portfolio-footer';
 import { PortfolioHeader } from '@/components/portfolio/portfolio-header';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { getAccentTheme } from '@/lib/accent-theme';
-import { type ProfileSetting, type Project } from '@/types';
+import { type Certification, type ProfileSetting, type Project } from '@/types';
 import { Head } from '@inertiajs/react';
 import { ArrowDownRight, Code2, Cpu, FileText, Layers, Mail, MapPin, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -16,11 +17,12 @@ interface HomeProps {
     profile: ProfileSetting;
     projects: Project[];
     categories: string[];
+    certifications: Certification[];
 }
 
 const SERVICE_ICONS = [Layers, Code2, Cpu];
 
-export default function Home({ profile, projects, categories }: HomeProps) {
+export default function Home({ profile, projects, categories, certifications }: HomeProps) {
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
     const theme = getAccentTheme(profile.accent_color);
 
@@ -243,6 +245,14 @@ export default function Home({ profile, projects, categories }: HomeProps) {
                         </div>
                     )}
                 </section>
+
+                {/* Certifications & Achievements Section */}
+                {certifications && certifications.length > 0 && (
+                    <>
+                        <Separator />
+                        <CertificationsSection certifications={certifications} accentColor={profile.accent_color} />
+                    </>
+                )}
 
                 <Separator />
 

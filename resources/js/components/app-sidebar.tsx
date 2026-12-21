@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
-import { ExternalLink, FolderKanban, Inbox, LayoutGrid, UserRound } from 'lucide-react';
+import { Award, ExternalLink, FolderKanban, Inbox, LayoutGrid, UserRound } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const mainNavItems: NavItem[] = [
@@ -17,6 +17,11 @@ const mainNavItems: NavItem[] = [
         title: 'Projects',
         url: '/admin/projects',
         icon: FolderKanban,
+    },
+    {
+        title: 'Certifications',
+        url: '/admin/certifications',
+        icon: Award,
     },
     {
         title: 'Messages',

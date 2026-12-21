@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Certification;
 use App\Models\ContactMessage;
 use App\Models\Project;
 use Inertia\Inertia;
@@ -17,6 +18,7 @@ class DashboardController extends Controller
                 'totalProjects' => Project::count(),
                 'publishedProjects' => Project::where('published', true)->count(),
                 'featuredProjects' => Project::where('featured', true)->count(),
+                'totalCertifications' => Certification::count(),
                 'totalMessages' => ContactMessage::count(),
                 'unreadMessages' => ContactMessage::where('status', ContactMessage::STATUS_UNREAD)->count(),
             ],

@@ -79,6 +79,24 @@ export interface ContactMessage {
     updated_at: string;
 }
 
+export type CertificationType = 'certification' | 'achievement';
+
+export interface Certification {
+    id: number;
+    title: string;
+    type: CertificationType;
+    issuer: string;
+    issued_at: string | null;
+    credential_id: string | null;
+    credential_url: string | null;
+    description: string | null;
+    certificate_file: string | null;
+    published: boolean;
+    sort_order: number;
+    created_at: string;
+    updated_at: string;
+}
+
 export type AccentColor = 'indigo' | 'violet' | 'emerald' | 'amber' | 'rose' | 'sky';
 
 export type PortfolioStat = {

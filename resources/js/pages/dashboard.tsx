@@ -11,6 +11,7 @@ interface DashboardProps {
         totalProjects: number;
         publishedProjects: number;
         featuredProjects: number;
+        totalCertifications: number;
         totalMessages: number;
         unreadMessages: number;
     };
@@ -92,6 +93,9 @@ export default function Dashboard({ stats, recentMessages, recentProjects }: Das
                         <CardContent className="flex flex-col gap-2">
                             <Link href={route('admin.projects.index')} className="text-foreground hover:underline text-sm font-medium">
                                 Manage projects &rarr;
+                            </Link>
+                            <Link href={route('admin.certifications.index')} className="text-foreground hover:underline text-sm font-medium">
+                                Certifications ({stats.totalCertifications}) &rarr;
                             </Link>
                             <Link href={route('admin.messages.index')} className="text-foreground hover:underline text-sm font-medium">
                                 Open contact inbox &rarr;

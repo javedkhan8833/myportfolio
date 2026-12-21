@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Certification;
 use App\Models\Project;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -112,5 +113,33 @@ class PortfolioTest extends TestCase
 
         $response->assertSessionHasErrors('hp_field');
         $this->assertDatabaseCount('contact_messages', 0);
+    }
+
+    public function test_home_page_renders_only_published_certifications(): void
+    {
+        Certification::create([
+            'title' => 'AWS Solutions Architect',
+            'type' => Certification::TYPE_CERTIFICATION,
+            'issuer' => 'Amazon Web Services',
+            'issued_at' => '2026',
+            'published' => true,
+            'sort_order' => 1,
+        ]);
+
+        Certification::create([
+            'title' => 'Draft Award',
+            'type' => Certification::TYPE_ACHIEVEMENT,
+            'issuer' => 'Private',
+            'published' => false,
+            'sort_order' => 2,
+        ]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('portfolio/home')
+                ->has('certifications', 1)
+                ->where('certifications.0.title', 'AWS Solutions Architect')
+            );
     }
 }

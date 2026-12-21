@@ -48,6 +48,9 @@ export function PortfolioHeader({ profile }: PortfolioHeaderProps) {
                         <a href="/#projects" className="text-muted-foreground hover:text-foreground font-medium transition-colors">
                             Projects
                         </a>
+                        <a href="/#certifications" className="text-muted-foreground hover:text-foreground font-medium transition-colors">
+                            Certifications
+                        </a>
                         {profile.services && profile.services.length > 0 && (
                             <a href="/#services" className="text-muted-foreground hover:text-foreground font-medium transition-colors">
                                 Services

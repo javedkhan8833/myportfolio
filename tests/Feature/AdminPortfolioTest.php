@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Certification;
 use App\Models\ContactMessage;
 use App\Models\Project;
 use App\Models\User;
@@ -18,6 +19,7 @@ class AdminPortfolioTest extends TestCase
     public function test_guests_cannot_access_admin_routes(): void
     {
         $this->get(route('admin.projects.index'))->assertRedirect(route('login'));
+        $this->get(route('admin.certifications.index'))->assertRedirect(route('login'));
         $this->get(route('admin.messages.index'))->assertRedirect(route('login'));
         $this->get(route('admin.portfolio-profile.edit'))->assertRedirect(route('login'));
     }
@@ -209,5 +211,61 @@ class AdminPortfolioTest extends TestCase
 
         Storage::disk('public')->assertMissing($firstPath);
         Storage::disk('public')->assertMissing($thirdPath);
+    }
+
+    public function test_authenticated_admin_can_crud_certifications_with_file_upload_and_cleanup(): void
+    {
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $certImage = UploadedFile::fake()->image('aws-cert.png', 1400, 900);
+
+        $this->actingAs($user)
+            ->post(route('admin.certifications.store'), [
+                'title' => 'AWS Certified Developer',
+                'type' => Certification::TYPE_CERTIFICATION,
+                'issuer' => 'AWS',
+                'issued_at' => '2026',
+                'credential_id' => 'AWS-DEV-99',
+                'credential_url' => 'https://example.com/verify/aws-dev-99',
+                'description' => 'Cloud development credential.',
+                'certificate_file' => $certImage,
+                'published' => true,
+                'sort_order' => 1,
+            ])
+            ->assertRedirect();
+
+        $certification = Certification::where('title', 'AWS Certified Developer')->firstOrFail();
+        $this->assertNotNull($certification->certificate_file);
+        $storedPath = Str::after($certification->certificate_file, '/storage/');
+        Storage::disk('public')->assertExists($storedPath);
+
+        // Replace with a PDF certificate
+        $certPdf = UploadedFile::fake()->create('award.pdf', 200, 'application/pdf');
+
+        $this->actingAs($user)
+            ->put(route('admin.certifications.update', $certification), [
+                'title' => 'AWS Certified Developer — Updated',
+                'type' => Certification::TYPE_ACHIEVEMENT,
+                'issuer' => 'AWS',
+                'issued_at' => '2026',
+                'certificate_file' => $certPdf,
+                'published' => true,
+                'sort_order' => 1,
+            ])
+            ->assertRedirect();
+
+        $certification->refresh();
+        Storage::disk('public')->assertMissing($storedPath);
+        $pdfPath = Str::after($certification->certificate_file, '/storage/');
+        Storage::disk('public')->assertExists($pdfPath);
+
+        // Delete removes stored file
+        $this->actingAs($user)
+            ->delete(route('admin.certifications.destroy', $certification))
+            ->assertRedirect();
+
+        Storage::disk('public')->assertMissing($pdfPath);
+        $this->assertDatabaseMissing('certifications', ['id' => $certification->id]);
     }
 }

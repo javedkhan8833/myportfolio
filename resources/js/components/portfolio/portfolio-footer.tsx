@@ -23,6 +23,9 @@ export function PortfolioFooter({ profile }: PortfolioFooterProps) {
                     <a href="/#projects" className="hover:text-foreground transition-colors">
                         Projects
                     </a>
+                    <a href="/#certifications" className="hover:text-foreground transition-colors">
+                        Certifications
+                    </a>
                     {profile.services && profile.services.length > 0 && (
                         <a href="/#services" className="hover:text-foreground transition-colors">
                             Services
