@@ -85,6 +85,7 @@ export interface Certification {
     id: number;
     title: string;
     type: CertificationType;
+    category: string;
     issuer: string;
     issued_at: string | null;
     credential_id: string | null;

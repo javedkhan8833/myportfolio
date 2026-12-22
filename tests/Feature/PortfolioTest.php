@@ -120,6 +120,7 @@ class PortfolioTest extends TestCase
         Certification::create([
             'title' => 'AWS Solutions Architect',
             'type' => Certification::TYPE_CERTIFICATION,
+            'category' => 'Cloud & DevOps',
             'issuer' => 'Amazon Web Services',
             'issued_at' => '2026',
             'published' => true,
@@ -129,6 +130,7 @@ class PortfolioTest extends TestCase
         Certification::create([
             'title' => 'Draft Award',
             'type' => Certification::TYPE_ACHIEVEMENT,
+            'category' => 'Leadership',
             'issuer' => 'Private',
             'published' => false,
             'sort_order' => 2,
@@ -140,6 +142,7 @@ class PortfolioTest extends TestCase
                 ->component('portfolio/home')
                 ->has('certifications', 1)
                 ->where('certifications.0.title', 'AWS Solutions Architect')
+                ->where('certifications.0.category', 'Cloud & DevOps')
             );
     }
 }

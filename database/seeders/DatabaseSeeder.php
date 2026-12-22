@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
-        //just comment
+        // just comment
 
         if (ProfileSetting::query()->count() === 0) {
             ProfileSetting::create([
@@ -162,6 +162,7 @@ class DatabaseSeeder extends Seeder
             Certification::create([
                 'title' => 'Cloud Architecture Professional',
                 'type' => Certification::TYPE_CERTIFICATION,
+                'category' => 'Cloud & DevOps',
                 'issuer' => 'Sample Cloud Institute',
                 'issued_at' => '2026',
                 'credential_id' => 'CERT-2026-001',
@@ -174,6 +175,7 @@ class DatabaseSeeder extends Seeder
             Certification::create([
                 'title' => 'Open Source Engineering Award',
                 'type' => Certification::TYPE_ACHIEVEMENT,
+                'category' => 'Open Source',
                 'issuer' => 'Developer Community Summit',
                 'issued_at' => '2025',
                 'credential_id' => null,

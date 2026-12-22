@@ -22,6 +22,7 @@ class Certification extends Model
     protected $fillable = [
         'title',
         'type',
+        'category',
         'issuer',
         'issued_at',
         'credential_id',

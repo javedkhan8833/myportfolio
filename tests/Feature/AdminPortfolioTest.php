@@ -224,6 +224,7 @@ class AdminPortfolioTest extends TestCase
             ->post(route('admin.certifications.store'), [
                 'title' => 'AWS Certified Developer',
                 'type' => Certification::TYPE_CERTIFICATION,
+                'category' => 'Cloud & DevOps',
                 'issuer' => 'AWS',
                 'issued_at' => '2026',
                 'credential_id' => 'AWS-DEV-99',
@@ -236,6 +237,7 @@ class AdminPortfolioTest extends TestCase
             ->assertRedirect();
 
         $certification = Certification::where('title', 'AWS Certified Developer')->firstOrFail();
+        $this->assertSame('Cloud & DevOps', $certification->category);
         $this->assertNotNull($certification->certificate_file);
         $storedPath = Str::after($certification->certificate_file, '/storage/');
         Storage::disk('public')->assertExists($storedPath);
@@ -247,6 +249,7 @@ class AdminPortfolioTest extends TestCase
             ->put(route('admin.certifications.update', $certification), [
                 'title' => 'AWS Certified Developer — Updated',
                 'type' => Certification::TYPE_ACHIEVEMENT,
+                'category' => 'Security',
                 'issuer' => 'AWS',
                 'issued_at' => '2026',
                 'certificate_file' => $certPdf,
@@ -256,6 +259,7 @@ class AdminPortfolioTest extends TestCase
             ->assertRedirect();
 
         $certification->refresh();
+        $this->assertSame('Security', $certification->category);
         Storage::disk('public')->assertMissing($storedPath);
         $pdfPath = Str::after($certification->certificate_file, '/storage/');
         Storage::disk('public')->assertExists($pdfPath);

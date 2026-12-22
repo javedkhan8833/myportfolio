@@ -21,6 +21,7 @@ class StoreCertificationRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:180'],
             'type' => ['required', 'string', Rule::in(Certification::TYPES)],
+            'category' => ['required', 'string', 'max:60'],
             'issuer' => ['required', 'string', 'max:160'],
             'issued_at' => ['nullable', 'string', 'max:40'],
             'credential_id' => ['nullable', 'string', 'max:120'],

@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type Certification, type CertificationType, type SharedData } from '@/types';
 import { Head, router, usePage } from '@inertiajs/react';
-import { Award, CheckCircle2, ExternalLink, FileText, Pencil, Plus, Trash2, Trophy, Upload, X } from 'lucide-react';
+import { Award, CheckCircle2, ExternalLink, FileText, Pencil, Plus, Tag, Trash2, Trophy, Upload, X } from 'lucide-react';
 import { ChangeEvent, DragEvent, FormEventHandler, useEffect, useMemo, useRef, useState } from 'react';
 
 interface AdminCertificationsProps {
@@ -22,9 +22,21 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Certifications & Achievements', href: '/admin/certifications' },
 ];
 
+const SUGGESTED_CATEGORIES = [
+    'Cloud & DevOps',
+    'Full-Stack',
+    'Backend',
+    'Frontend',
+    'Security',
+    'AI & Data',
+    'Open Source',
+    'Leadership',
+];
+
 interface CertificationFormState {
     title: string;
     type: CertificationType;
+    category: string;
     issuer: string;
     issued_at: string;
     credential_id: string;
@@ -37,6 +49,7 @@ interface CertificationFormState {
 const initialFormState = (): CertificationFormState => ({
     title: '',
     type: 'certification',
+    category: 'Cloud & DevOps',
     issuer: '',
     issued_at: new Date().getFullYear().toString(),
     credential_id: '',
@@ -52,6 +65,7 @@ export default function AdminCertifications({ certifications }: AdminCertificati
     const { flash } = usePage<SharedData>().props;
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<Certification | null>(null);
+    const [activeCategory, setActiveCategory] = useState<string>('All');
     const [form, setForm] = useState<CertificationFormState>(initialFormState);
     const [existingFileUrl, setExistingFileUrl] = useState<string | null>(null);
     const [removeExistingFile, setRemoveExistingFile] = useState(false);
@@ -60,6 +74,23 @@ export default function AdminCertifications({ certifications }: AdminCertificati
     const [processing, setProcessing] = useState(false);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const existingCategories = useMemo(() => {
+        const set = new Set<string>();
+        certifications.forEach((item) => {
+            if (item.category?.trim()) set.add(item.category.trim());
+        });
+        return Array.from(set);
+    }, [certifications]);
+
+    const categorySuggestions = useMemo(() => {
+        return Array.from(new Set([...existingCategories, ...SUGGESTED_CATEGORIES]));
+    }, [existingCategories]);
+
+    const filteredCertifications = useMemo(() => {
+        if (activeCategory === 'All') return certifications;
+        return certifications.filter((item) => (item.category || 'General') === activeCategory);
+    }, [certifications, activeCategory]);
 
     const selectedFilePreview = useMemo(() => {
         if (!selectedFile || !selectedFile.type.startsWith('image/')) {
@@ -92,6 +123,7 @@ export default function AdminCertifications({ certifications }: AdminCertificati
         setForm({
             title: item.title,
             type: item.type,
+            category: item.category || 'General',
             issuer: item.issuer,
             issued_at: item.issued_at ?? '',
             credential_id: item.credential_id ?? '',
@@ -133,6 +165,7 @@ export default function AdminCertifications({ certifications }: AdminCertificati
         const payload = new FormData();
         payload.append('title', form.title);
         payload.append('type', form.type);
+        payload.append('category', form.category.trim() || 'General');
         payload.append('issuer', form.issuer);
         if (form.issued_at.trim()) payload.append('issued_at', form.issued_at.trim());
         if (form.credential_id.trim()) payload.append('credential_id', form.credential_id.trim());
@@ -188,7 +221,7 @@ export default function AdminCertifications({ certifications }: AdminCertificati
                     <div>
                         <h1 className="text-2xl font-semibold tracking-tight">Certifications &amp; Achievements</h1>
                         <p className="text-muted-foreground text-sm">
-                            Upload certificates (images or PDFs), add verification links, and showcase achievements on your public portfolio.
+                            Organize credentials by category, upload certificates (images or PDFs), and publish them to your portfolio.
                         </p>
                     </div>
                     <Button type="button" onClick={openCreate}>
@@ -204,15 +237,35 @@ export default function AdminCertifications({ certifications }: AdminCertificati
                     </Alert>
                 )}
 
-                {certifications.length === 0 ? (
+                {existingCategories.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-medium">
+                            <Tag className="size-3.5" />
+                            Category:
+                        </span>
+                        {['All', ...existingCategories].map((cat) => (
+                            <Button
+                                key={cat}
+                                type="button"
+                                size="sm"
+                                variant={activeCategory === cat ? 'default' : 'outline'}
+                                onClick={() => setActiveCategory(cat)}
+                            >
+                                {cat}
+                            </Button>
+                        ))}
+                    </div>
+                )}
+
+                {filteredCertifications.length === 0 ? (
                     <Card>
                         <CardContent className="text-muted-foreground py-12 text-center text-sm">
-                            No certifications or achievements added yet. Click &quot;Add Certification / Achievement&quot; to upload your first one.
+                            No certifications or achievements found in this category yet.
                         </CardContent>
                     </Card>
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {certifications.map((item) => {
+                        {filteredCertifications.map((item) => {
                             const isPdf = isPdfUrl(item.certificate_file);
                             const isAchievement = item.type === 'achievement';
 
@@ -232,11 +285,16 @@ export default function AdminCertifications({ certifications }: AdminCertificati
                                         )}
 
                                         <CardHeader className="space-y-2 pb-3">
-                                            <div className="flex items-start justify-between gap-2">
-                                                <Badge variant="secondary" className="gap-1 capitalize">
-                                                    {isAchievement ? <Trophy className="size-3" /> : <Award className="size-3" />}
-                                                    {item.type}
-                                                </Badge>
+                                            <div className="flex flex-wrap items-start justify-between gap-2">
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <Badge variant="secondary" className="gap-1 capitalize">
+                                                        {isAchievement ? <Trophy className="size-3" /> : <Award className="size-3" />}
+                                                        {item.type}
+                                                    </Badge>
+                                                    <Badge variant="outline" className="text-xs font-normal">
+                                                        {item.category || 'General'}
+                                                    </Badge>
+                                                </div>
                                                 <Badge variant={item.published ? 'outline' : 'destructive'}>
                                                     {item.published ? 'Published' : 'Draft'}
                                                 </Badge>
@@ -293,7 +351,7 @@ export default function AdminCertifications({ certifications }: AdminCertificati
                         <DialogHeader>
                             <DialogTitle>{editingItem ? 'Edit Certification / Achievement' : 'Add Certification / Achievement'}</DialogTitle>
                             <DialogDescription>
-                                Upload a certificate image or PDF and fill in the credential details shown on your portfolio.
+                                Categorize your credential, upload a certificate image or PDF, and configure details shown on your portfolio.
                             </DialogDescription>
                         </DialogHeader>
 
@@ -320,6 +378,36 @@ export default function AdminCertifications({ certifications }: AdminCertificati
                                         <Trophy className="mr-1.5 size-3.5" />
                                         Achievement
                                     </Button>
+                                </div>
+                            </div>
+
+                            {/* Category Input + Quick Pick Chips */}
+                            <div className="space-y-2">
+                                <Label htmlFor="cert-category">Category *</Label>
+                                <Input
+                                    id="cert-category"
+                                    required
+                                    maxLength={60}
+                                    value={form.category}
+                                    onChange={(e) => setForm((prev) => ({ ...prev, category: e.target.value }))}
+                                    placeholder="e.g. Cloud & DevOps, Backend, Security, AI & Data..."
+                                />
+                                {errors.category && <p className="text-destructive text-xs">{errors.category}</p>}
+                                <div className="flex flex-wrap gap-1.5">
+                                    {categorySuggestions.map((cat) => (
+                                        <button
+                                            key={cat}
+                                            type="button"
+                                            onClick={() => setForm((prev) => ({ ...prev, category: cat }))}
+                                            className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors ${
+                                                form.category === cat
+                                                    ? 'border-foreground bg-accent text-accent-foreground font-medium'
+                                                    : 'border-border text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                                            }`}
+                                        >
+                                            {cat}
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
 
@@ -444,7 +532,6 @@ export default function AdminCertifications({ certifications }: AdminCertificati
 
                                 {errors.certificate_file && <p className="text-destructive text-xs">{errors.certificate_file}</p>}
 
-                                {/* Preview of newly selected file */}
                                 {selectedFile && (
                                     <div className="border-primary/50 bg-muted/20 relative flex items-center justify-between gap-3 rounded-lg border p-3">
                                         <div className="flex items-center gap-3 overflow-hidden">
@@ -476,7 +563,6 @@ export default function AdminCertifications({ certifications }: AdminCertificati
                                     </div>
                                 )}
 
-                                {/* Preview of existing uploaded file */}
                                 {!selectedFile && existingFileUrl && !removeExistingFile && (
                                     <div className="border-border bg-muted/20 flex items-center justify-between gap-3 rounded-lg border p-3">
                                         <div className="flex items-center gap-3 overflow-hidden">
