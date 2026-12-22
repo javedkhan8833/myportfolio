@@ -37,16 +37,9 @@ fi
 git push
 
 echo "==> Pulling code, migrating, clearing caches on the server"
-ssh "${SSH_OPTS[@]}" "$REMOTE" "cd '$REMOTE_PATH' && git pull --ff-only"
-# Run the (freshly pulled) server script so it is always up to date
-ssh "${SSH_OPTS[@]}" "$REMOTE" "cd '$REMOTE_PATH' && bash scripts/deploy-server.sh"
+ssh "${SSH_OPTS[@]}" "$REMOTE" "cd '$REMOTE_PATH' && git pull --ff-only && bash scripts/deploy-server.sh"
 
 echo "==> Uploading compiled frontend (public/build is not in git)"
-if command -v rsync >/dev/null 2>&1; then
-    rsync -az --delete -e "ssh ${SSH_OPTS[*]}" public/build/ "$REMOTE:$REMOTE_PATH/public/build/"
-else
-    ssh "${SSH_OPTS[@]}" "$REMOTE" "rm -rf '$REMOTE_PATH/public/build'"
-    scp -P "$SSH_PORT" -r public/build "$REMOTE:$REMOTE_PATH/public/"
-fi
+tar -czf - -C public build | ssh "${SSH_OPTS[@]}" "$REMOTE" "rm -rf '$REMOTE_PATH/public/build' && tar -xzf - -C '$REMOTE_PATH/public'"
 
 echo "==> Live: ${SITE_URL:-your site}"

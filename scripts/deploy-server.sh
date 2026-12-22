@@ -10,7 +10,11 @@ echo "==> Pulling latest code"
 git pull --ff-only
 
 echo "==> Installing PHP dependencies (scripts disabled: shared hosting blocks proc_open)"
-composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+if command -v composer >/dev/null 2>&1; then
+    composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+else
+    echo "    composer not in non-interactive PATH; skipping (vendor/ already installed)"
+fi
 
 echo "==> Running migrations"
 php artisan migrate --force
